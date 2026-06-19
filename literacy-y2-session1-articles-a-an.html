@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Tiny Word Detectives – Session 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --lemon:   #fde84e;
+  --sky:     #5bc8f5;
+  --mint:    #3ecf8e;
+  --coral:   #ff6b6b;
+  --grape:   #9b59d0;
+  --peach:   #ffad7d;
+  --navy:    #1e2d5a;
+  --cream:   #fffaf0;
+  --white:   #ffffff;
+  --ink:     #1e2d5a;
+  --a-color: #ff6b6b;
+  --an-color:#3ecf8e;
+}
+
+* { box-sizing:border-box; margin:0; padding:0; }
+
+body {
+  font-family:'Quicksand',sans-serif;
+  background: linear-gradient(160deg,#c0e8ff 0%,#e8faf0 60%,#fffde8 100%);
+  min-height:100vh; overflow-x:hidden; color:var(--ink);
+}
+
+/* ── floating emoji particles ── */
+.particle { position:fixed; pointer-events:none; font-size:1.8rem; z-index:0; animation:floatUp linear infinite; opacity:.18; }
+@keyframes floatUp { 0%{transform:translateY(100vh) rotate(0deg);} 100%{transform:translateY(-10vh) rotate(360deg);} }
+
+#app { position:relative; z-index:1; max-width:980px; margin:0 auto; padding:22px 16px 80px; }
+
+/* ── HEADER ── */
+.header-band {
+  background: linear-gradient(135deg,var(--sky),#3aaad6);
+  border-radius:28px; border:5px solid white;
+  padding:22px 26px; margin-bottom:20px;
+  box-shadow:0 10px 0 rgba(0,0,0,.08), 0 16px 30px rgba(0,0,0,.15);
+  position:relative; overflow:hidden;
+  animation:popIn .7s cubic-bezier(.34,1.56,.64,1) both;
+}
+.header-band::after { content:'🔍'; position:absolute; right:-10px; top:-14px; font-size:7rem; opacity:.15; transform:rotate(15deg); pointer-events:none; }
+@keyframes popIn { from{opacity:0;transform:translateY(-28px) scale(.9)} to{opacity:1;transform:none} }
+.hb-row { display:flex; align-items:center; gap:16px; position:relative; z-index:1; }
+.hb-badge {
+  flex-shrink:0; background:white; border-radius:50%; width:74px; height:74px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  border:4px solid var(--ink); box-shadow:3px 3px 0 rgba(0,0,0,.15);
+}
+.hb-badge .bn { font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.85rem; color:var(--sky); line-height:1; }
+.hb-badge .bof { font-size:.52rem; font-weight:700; color:#888; }
+.hb-text .eyebrow { font-family:'Baloo 2',sans-serif; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#0b5070; margin-bottom:4px; }
+.hb-text h1 { font-family:'Baloo 2',sans-serif; font-weight:800; font-size:clamp(1.45rem,4.5vw,2.4rem); color:white; line-height:1.1; }
+.hb-text .sub { font-size:.82rem; font-weight:600; color:#c8eeff; margin-top:5px; }
+
+/* ── NAV TABS ── */
+.tab-row { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; animation:popIn .8s .1s cubic-bezier(.34,1.56,.64,1) both; }
+.tab-btn {
+  flex:1; min-width:88px; background:white; border:4px solid var(--ink); border-radius:18px;
+  padding:10px 6px; cursor:pointer; transition:all .22s;
+  font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.78rem;
+  display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--ink);
+}
+.tab-btn .ti { font-size:1.45rem; }
+.tab-btn.active { background:var(--grape); color:white; transform:translateY(-4px) scale(1.04); box-shadow:0 6px 0 rgba(0,0,0,.15); }
+.tab-btn:hover:not(.active) { background:#eef7ff; transform:translateY(-2px); }
+
+/* ── PANEL ── */
+.panel { background:white; border-radius:26px; border:5px solid white; box-shadow:0 10px 0 rgba(0,0,0,.06),0 14px 30px rgba(0,0,0,.13); display:none; overflow:hidden; animation:panelPop .4s ease both; }
+.panel.active { display:block; }
+@keyframes panelPop { from{opacity:0;transform:translateY(16px) scale(.97)} to{opacity:1;transform:none} }
+.ph { display:flex; align-items:center; gap:14px; padding:18px 24px; color:white; }
+.ph.c0 { background:linear-gradient(120deg,#ff8c42,var(--lemon)); }
+.ph.c1 { background:linear-gradient(120deg,var(--grape),#c084e8); }
+.ph.c2 { background:linear-gradient(120deg,var(--sky),#6ee0ff); }
+.ph.c3 { background:linear-gradient(120deg,var(--mint),#7eeebb); }
+.ph.c4 { background:linear-gradient(120deg,var(--coral),#ffaaaa); }
+.ph-icon { width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; font-size:1.55rem; flex-shrink:0; border:3px solid white; }
+.ph-title h2 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.22rem; }
+.ph-title p { font-size:.76rem; opacity:.92; margin-top:2px; }
+.ph-time { margin-left:auto; flex-shrink:0; background:rgba(255,255,255,.25); border-radius:20px; padding:5px 14px; font-size:.72rem; font-weight:700; }
+.pb { padding:26px; }
+
+/* ── LI + SC ── */
+.li-box { background:#e3f4ff; border:4px solid var(--ink); border-radius:20px; padding:16px 20px; margin-bottom:14px; }
+.li-box .tag { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.88rem; color:var(--navy); margin-bottom:6px; }
+.li-box p { font-size:.9rem; font-weight:600; line-height:1.65; }
+.sc-box { background:#e5fff2; border:4px solid var(--ink); border-radius:20px; padding:16px 20px; margin-bottom:18px; }
+.sc-box .tag { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.88rem; color:#1b7a4a; margin-bottom:10px; }
+.sc-row { display:flex; gap:10px; align-items:flex-start; margin-bottom:8px; font-size:.87rem; font-weight:600; line-height:1.55; }
+.sc-dot { width:24px; height:24px; border:3px solid var(--mint); border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:.8rem; margin-top:1px; background:white; cursor:pointer; transition:all .2s; }
+.sc-dot.done { background:var(--mint); color:white; }
+
+/* ── HOOK PANEL ── */
+.hook-box { background:linear-gradient(135deg,#fff3e0,#fff8e8); border:4px dashed var(--peach); border-radius:22px; padding:22px; margin-bottom:18px; text-align:center; }
+.hook-box .hq { font-family:'Baloo 2',sans-serif; font-size:1.9rem; color:var(--ink); background:white; border-radius:16px; border:3px solid var(--ink); padding:18px 22px; display:inline-block; margin-bottom:16px; line-height:1.4; }
+.hook-box .hq .opt { display:inline-block; background:var(--lemon); border-radius:10px; padding:2px 10px; cursor:pointer; transition:all .2s; border:2px solid transparent; }
+.hook-box .hq .opt:hover { transform:scale(1.06); }
+.hook-box .hq .opt.wrong { background:#ffd0d0; border-color:var(--coral); animation:shake .4s ease; }
+.hook-box .hq .opt.right { background:#d0ffe8; border-color:var(--mint); animation:popIn .3s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.hook-label { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1rem; color:var(--peach); margin-bottom:10px; }
+.hook-instruct { font-size:.88rem; font-weight:700; color:var(--grape); margin-bottom:14px; }
+.hook-result { display:none; margin-top:14px; background:#d4fff0; border:3px solid var(--mint); border-radius:14px; padding:14px; font-weight:700; font-size:.92rem; color:#1b7a4a; }
+.hook-result.show { display:block; animation:panelPop .35s ease; }
+
+/* ── RULE CARDS ── */
+.rule-pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px; }
+@media(max-width:560px){ .rule-pair { grid-template-columns:1fr; } }
+.rule-card {
+  border-radius:22px; padding:20px; text-align:center;
+  border:5px solid var(--ink); position:relative; overflow:hidden;
+  cursor:pointer; transition:transform .2s;
+}
+.rule-card:hover { transform:translateY(-4px) rotate(-1deg); }
+.rule-card.a-card { background:linear-gradient(135deg,#ffe0e0,#ffbebe); }
+.rule-card.an-card { background:linear-gradient(135deg,#d7fff0,#b3f5da); }
+.rule-card .rc-word { font-family:'Baloo 2',sans-serif; font-weight:800; font-size:3.2rem; line-height:1; margin-bottom:6px; }
+.rule-card.a-card .rc-word { color:var(--coral); }
+.rule-card.an-card .rc-word { color:var(--mint); }
+.rule-card .rc-rule { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.82rem; color:var(--ink); margin-bottom:12px; }
+.rule-card .rc-examples { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+.rc-example { background:white; border:2.5px solid var(--ink); border-radius:14px; padding:5px 12px; font-family:'Baloo 2',sans-serif; font-size:.84rem; font-weight:700; }
+.trick-box { background:#f5edff; border:4px solid var(--grape); border-radius:20px; padding:18px 22px; margin-bottom:18px; }
+.trick-box h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.05rem; color:var(--grape); margin-bottom:8px; }
+.trick-box p { font-size:.88rem; font-weight:600; line-height:1.7; }
+.trick-box .highlight { background:var(--lemon); padding:2px 8px; border-radius:8px; }
+
+/* ── SOUND SORTER (interactive instruction) ── */
+.sorter-wrap { margin-bottom:18px; }
+.sorter-wrap h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.05rem; color:var(--sky); margin-bottom:10px; }
+.sorter-zone { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+.sort-bin {
+  border-radius:18px; padding:14px; border:4px solid var(--ink); min-height:110px;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+}
+.sort-bin.bin-a { background:linear-gradient(135deg,#fff0f0,#ffe4e4); }
+.sort-bin.bin-an { background:linear-gradient(135deg,#edfff6,#d4ffe9); }
+.sort-bin .bin-label { font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.4rem; }
+.sort-bin.bin-a .bin-label { color:var(--coral); }
+.sort-bin.bin-an .bin-label { color:var(--mint); }
+.sort-bin .bin-hint { font-size:.7rem; font-weight:700; color:#888; margin-bottom:4px; text-align:center; }
+.sort-bin .bin-words { display:flex; flex-wrap:wrap; gap:5px; justify-content:center; }
+.word-pool { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:10px; }
+.word-pill {
+  background:white; border:3px solid var(--ink); border-radius:16px;
+  padding:8px 16px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.9rem;
+  cursor:pointer; transition:all .2s; user-select:none;
+}
+.word-pill:hover { transform:scale(1.07) rotate(-2deg); box-shadow:3px 3px 0 var(--ink); }
+.word-pill.used-a { background:var(--a-color); color:white; transform:none; cursor:default; }
+.word-pill.used-an { background:var(--an-color); color:white; transform:none; cursor:default; }
+.placed-word { background:white; border:2.5px solid var(--ink); border-radius:12px; padding:4px 10px; font-family:'Baloo 2',sans-serif; font-size:.8rem; font-weight:700; animation:popIn .25s ease; }
+.sorter-score { text-align:center; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.9rem; color:var(--grape); }
+
+/* ── GUIDED PRACTICE ── */
+.star-row { display:flex; justify-content:center; gap:8px; margin-bottom:18px; }
+.star-slot { font-size:1.8rem; opacity:.22; transition:all .3s; }
+.star-slot.lit { opacity:1; transform:scale(1.18); filter:drop-shadow(0 0 6px gold); }
+
+.gp-item {
+  background:white; border:4px solid var(--ink); border-radius:22px;
+  padding:20px; margin-bottom:16px; position:relative;
+}
+.gp-item .gp-tag {
+  position:absolute; top:-16px; left:16px;
+  background:var(--sky); color:white;
+  font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.82rem;
+  padding:4px 14px; border-radius:16px; border:3px solid var(--ink);
+}
+.gp-sentence {
+  font-family:'Baloo 2',sans-serif; font-size:1.35rem; text-align:center;
+  margin:14px 0 10px; background:#fafafa; border-radius:12px; padding:14px;
+  line-height:1.6;
+}
+.blank-slot {
+  display:inline-block; min-width:54px; background:var(--lemon); border-radius:10px;
+  border-bottom:3px solid var(--ink); padding:0 6px; text-align:center;
+  font-size:1.2rem; font-weight:800; cursor:pointer; transition:all .2s;
+}
+.blank-slot:hover { background:#ffe066; transform:scale(1.06); }
+.blank-slot.filled-a { background:var(--a-color); color:white; border-color:var(--a-color); cursor:default; animation:popIn .3s ease; }
+.blank-slot.filled-an { background:var(--an-color); color:white; border-color:var(--an-color); cursor:default; animation:popIn .3s ease; }
+.blank-slot.wrong { background:#ffd0d0; animation:shake .4s ease; }
+.gp-choices { display:flex; gap:10px; justify-content:center; margin-bottom:10px; }
+.gp-btn {
+  padding:10px 28px; border:none; border-radius:18px; font-family:'Baloo 2',sans-serif;
+  font-weight:800; font-size:1.1rem; cursor:pointer; transition:all .2s;
+  box-shadow:0 4px 0 rgba(0,0,0,.15);
+}
+.gp-btn.btn-a { background:var(--a-color); color:white; }
+.gp-btn.btn-an { background:var(--an-color); color:white; }
+.gp-btn:hover { transform:translateY(-3px) scale(1.06); }
+.gp-btn:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+.gp-result { display:none; font-family:'Baloo 2',sans-serif; font-size:1rem; font-weight:700; text-align:center; background:#d4fff0; border:3px solid var(--mint); border-radius:14px; padding:12px; margin-top:10px; color:#1b7a4a; }
+.gp-result.show { display:block; animation:panelPop .35s ease; }
+.gp-result.wrong-fb { background:#ffe8e8; border-color:var(--coral); color:#c0392b; }
+
+/* ── INDIVIDUAL TASK ── */
+.my-turn { background:#fff0fb; border:4px solid var(--grape); border-radius:22px; padding:20px; margin-bottom:16px; }
+.my-turn h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.05rem; color:var(--grape); margin-bottom:10px; }
+.word-bank { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.wb-chip { background:white; border:2.5px solid var(--ink); border-radius:14px; padding:5px 12px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.78rem; cursor:pointer; transition:all .15s; }
+.wb-chip:hover { background:var(--lemon); }
+.wb-chip.chip-a { border-color:var(--coral); }
+.wb-chip.chip-an { border-color:var(--mint); }
+.write-box { background:white; border:3px dashed var(--ink); border-radius:16px; padding:14px; margin-top:12px; }
+.write-box label { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.85rem; color:var(--grape); display:block; margin-bottom:6px; }
+.write-box textarea { width:100%; border:none; resize:vertical; outline:none; font-family:'Baloo 2',sans-serif; font-size:1.05rem; color:var(--ink); min-height:66px; line-height:1.8; }
+.write-box textarea::placeholder { color:#bbb; font-family:'Quicksand',sans-serif; font-size:.84rem; }
+.self-check-box { background:#e3f4ff; border:4px solid var(--ink); border-radius:18px; padding:16px 20px; }
+.self-check-box p { font-size:.85rem; font-weight:700; line-height:1.65; }
+
+/* ── WRAP-UP ── */
+.recap-banner { background:linear-gradient(120deg,var(--grape),var(--sky)); color:white; border-radius:20px; padding:22px; margin-bottom:18px; text-align:center; }
+.recap-banner .rb-icon { font-size:2.5rem; margin-bottom:8px; }
+.recap-banner h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.2rem; margin-bottom:6px; }
+.recap-banner p { font-size:.85rem; opacity:.93; line-height:1.55; }
+.hw-card { background:#fff3da; border:4px solid var(--ink); border-radius:20px; padding:20px; margin-bottom:16px; }
+.hw-card h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:12px; color:var(--peach); }
+.hw-step { display:flex; gap:12px; align-items:flex-start; margin-bottom:10px; font-size:.87rem; font-weight:600; line-height:1.55; }
+.hs-num { width:26px; height:26px; background:var(--ink); color:var(--lemon); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.84rem; flex-shrink:0; }
+.final-check { background:#e5fff2; border:4px solid var(--ink); border-radius:20px; padding:20px; margin-bottom:16px; }
+.final-check h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.05rem; margin-bottom:12px; color:#1b7a4a; }
+.fc-row { display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin-bottom:9px; font-size:.87rem; font-weight:600; line-height:1.55; }
+.fc-box { width:22px; height:22px; border:3px solid var(--mint); border-radius:6px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:.75rem; background:white; transition:all .2s; margin-top:1px; }
+.fc-box.ticked { background:var(--mint); color:white; }
+.badge-box { display:none; background:linear-gradient(120deg,var(--coral),var(--grape)); color:white; border-radius:20px; padding:24px; text-align:center; border:4px solid white; }
+.badge-box.show { display:block; animation:panelPop .4s ease; }
+.badge-box .bb-icon { font-size:3rem; margin-bottom:10px; }
+.badge-box h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.4rem; margin-bottom:8px; }
+.badge-box p { font-size:.88rem; opacity:.95; line-height:1.6; }
+
+/* ── NAV FOOTER ── */
+.nav-foot { display:flex; justify-content:space-between; align-items:center; margin-top:22px; }
+.nav-btn { background:white; color:var(--ink); border:4px solid var(--ink); border-radius:18px; padding:11px 24px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1rem; cursor:pointer; transition:all .2s; box-shadow:0 5px 0 rgba(0,0,0,.13); }
+.nav-btn:hover { transform:translateY(-2px); }
+.nav-btn:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.13); }
+.nav-btn:disabled { opacity:.3; cursor:not-allowed; transform:none; }
+.nav-btn.next { background:var(--grape); color:white; }
+.step-ctr { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.82rem; color:#5a5a7a; }
+
+/* ── CONFETTI blobs on correct answer ── */
+.confetti-burst { position:fixed; pointer-events:none; z-index:999; top:40%; left:50%; transform:translate(-50%,-50%); }
+.c-blob { position:absolute; font-size:1.6rem; animation:burst .8s ease-out forwards; opacity:0; }
+@keyframes burst { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:var(--dx, 60px) var(--dy,-80px) scale(.5) rotate(40deg)} }
+</style>
+</head>
+<body>
+
+<!-- floating particles -->
+<div class="particle" style="left:5%;animation-duration:18s;animation-delay:0s;">🅰️</div>
+<div class="particle" style="left:20%;animation-duration:22s;animation-delay:-6s;font-size:1.2rem;">🍎</div>
+<div class="particle" style="left:40%;animation-duration:15s;animation-delay:-3s;">🔍</div>
+<div class="particle" style="left:65%;animation-duration:24s;animation-delay:-9s;">🐘</div>
+<div class="particle" style="left:82%;animation-duration:19s;animation-delay:-12s;font-size:1.2rem;">🦴</div>
+<div class="particle" style="left:90%;animation-duration:20s;animation-delay:-4s;">⭐</div>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header-band">
+    <div class="hb-row">
+      <div class="hb-badge">
+        <div class="bn">1</div>
+        <div class="bof">OF 8</div>
+      </div>
+      <div class="hb-text">
+        <div class="eyebrow">🔍 Literacy · Session 1 of 8</div>
+        <h1>The Tiny Word Detectives</h1>
+        <div class="sub">Cracking the secret code of "A" and "AN"!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tab-row">
+    <div class="tab-btn active" onclick="goTo(0)"><span class="ti">🎯</span>START</div>
+    <div class="tab-btn" onclick="goTo(1)"><span class="ti">🧠</span>LEARN</div>
+    <div class="tab-btn" onclick="goTo(2)"><span class="ti">🧩</span>SORT</div>
+    <div class="tab-btn" onclick="goTo(3)"><span class="ti">✏️</span>PRACTICE</div>
+    <div class="tab-btn" onclick="goTo(4)"><span class="ti">🏆</span>MY TURN</div>
+    <div class="tab-btn" onclick="goTo(5)"><span class="ti">🌙</span>FINISH</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PANEL 0 · HOOK + LI + SC                  -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="panel active" id="p0">
+    <div class="ph c0">
+      <div class="ph-icon">🎯</div>
+      <div class="ph-title">
+        <h2>WARM-UP — The Secret Code!</h2>
+        <p>Two tiny words with a very big job</p>
+      </div>
+      <span class="ph-time">⏱ 0–5 min</span>
+    </div>
+    <div class="pb">
+
+      <div class="hook-box">
+        <div class="hook-label">🕵️ CAN YOU CRACK THE CODE?</div>
+        <div class="hook-instruct">Which sounds right? Tap the correct one!</div>
+        <div class="hq">
+          I just ate &nbsp;<span class="opt" id="optA" onclick="pickHook('a')">a apple</span>&nbsp; or &nbsp;<span class="opt" id="optAN" onclick="pickHook('an')">an apple</span>&nbsp; for lunch.
+        </div>
+        <div class="hook-result" id="hookResult"></div>
+      </div>
+
+      <div class="li-box">
+        <div class="tag">🎯 LEARNING INTENTION</div>
+        <p>I am learning to use the tiny words <strong>"a"</strong> and <strong>"an"</strong> correctly in my writing and speaking.</p>
+      </div>
+
+      <div class="sc-box">
+        <div class="tag">✅ SUCCESS CRITERIA — I CAN …</div>
+        <div class="sc-row">
+          <div class="sc-dot" onclick="toggleSC(this)"> </div>
+          <span>Use <strong>"a"</strong> before words that start with a <strong>consonant sound</strong> (like <em>b, c, d, f, g …</em>)</span>
+        </div>
+        <div class="sc-row">
+          <div class="sc-dot" onclick="toggleSC(this)"> </div>
+          <span>Use <strong>"an"</strong> before words that start with a <strong>vowel sound</strong> (like <em>a, e, i, o, u …</em>)</span>
+        </div>
+        <div class="sc-row">
+          <div class="sc-dot" onclick="toggleSC(this)"> </div>
+          <span>Remember it's about the <strong>sound</strong>, not just the letter (e.g. <em>"an hour"</em> because the 'h' is silent!)</span>
+        </div>
+        <p style="font-size:.74rem;margin-top:6px;color:#1b7a4a;">💡 Tick each one as you feel more confident!</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PANEL 1 · DIRECT INSTRUCTION              -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="panel" id="p1">
+    <div class="ph c1">
+      <div class="ph-icon">🧠</div>
+      <div class="ph-title">
+        <h2>LEARN — The "A" vs "AN" Rule</h2>
+        <p>Discover the secret behind these tiny words</p>
+      </div>
+      <span class="ph-time">⏱ 5–20 min</span>
+    </div>
+    <div class="pb">
+
+      <div class="rule-pair">
+        <div class="rule-card a-card" onclick="flipCard(this,'a')">
+          <div class="rc-word">a</div>
+          <div class="rc-rule">Before a CONSONANT sound<br>(b c d f g h j k l m n p q r s t v w x y z)</div>
+          <div class="rc-examples">
+            <span class="rc-example">🐕 a dog</span>
+            <span class="rc-example">📖 a book</span>
+            <span class="rc-example">🚗 a car</span>
+            <span class="rc-example">🌸 a flower</span>
+          </div>
+        </div>
+        <div class="rule-card an-card" onclick="flipCard(this,'an')">
+          <div class="rc-word">an</div>
+          <div class="rc-rule">Before a VOWEL sound<br>(a &nbsp; e &nbsp; i &nbsp; o &nbsp; u)</div>
+          <div class="rc-examples">
+            <span class="rc-example">🍎 an apple</span>
+            <span class="rc-example">🐘 an elephant</span>
+            <span class="rc-example">🍊 an orange</span>
+            <span class="rc-example">🦉 an owl</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="trick-box">
+        <h3>🤫 The Tricky Detective Case: "an hour"</h3>
+        <p>Sometimes a word <em>starts with a consonant letter</em> but the <strong>sound is a vowel</strong>. Sneaky!</p>
+        <p style="margin-top:8px;">The word <span class="highlight">hour</span> starts with the letter <strong>h</strong> — but we say it like <em>"OW-er"</em>. The <strong>h is silent</strong>! So we say <span class="highlight">an hour</span> 🕐</p>
+        <p style="margin-top:8px;">Always ask: <em>"What SOUND do I hear first?"</em> — that's what tells you "a" or "an"!</p>
+      </div>
+
+      <div style="background:#fafafa;border:4px solid var(--ink);border-radius:20px;padding:20px;margin-bottom:16px;">
+        <p style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:1rem;margin-bottom:12px;color:var(--sky);">🔊 SAY IT OUT LOUD — Listen to the First Sound!</p>
+        <p style="font-size:.88rem;font-weight:600;line-height:1.7;">
+          🐱 <strong>cat</strong> → starts with /k/ (consonant) → <span style="color:var(--coral);font-weight:800;">a cat</span><br>
+          🍎 <strong>apple</strong> → starts with /a/ (vowel) → <span style="color:var(--mint);font-weight:800;">an apple</span><br>
+          🚌 <strong>bus</strong> → starts with /b/ (consonant) → <span style="color:var(--coral);font-weight:800;">a bus</span><br>
+          🐘 <strong>elephant</strong> → starts with /e/ (vowel) → <span style="color:var(--mint);font-weight:800;">an elephant</span><br>
+          🌂 <strong>umbrella</strong> → starts with /u/ (vowel) → <span style="color:var(--mint);font-weight:800;">an umbrella</span>
+        </p>
+      </div>
+
+      <div class="write-box">
+        <label>📝 Quick Think — Can you add "a" or "an"?</label>
+        <textarea placeholder="___ ice cream     ___ mango     ___ penguin     ___ igloo     ___ tree"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PANEL 2 · SORT GAME                       -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="panel" id="p2">
+    <div class="ph c2">
+      <div class="ph-icon">🧩</div>
+      <div class="ph-title">
+        <h2>SORT — "A" or "AN" Detector!</h2>
+        <p>Drag words into the right bucket</p>
+      </div>
+      <span class="ph-time">⏱ Sort Challenge!</span>
+    </div>
+    <div class="pb">
+
+      <p style="font-size:.88rem;font-weight:700;color:var(--grape);margin-bottom:14px;text-align:center;">🕵️ Tap a word below — then tap which bucket it belongs in: <span style="color:var(--coral)">A</span> or <span style="color:var(--mint)">AN</span>!</p>
+
+      <div class="word-pool" id="wordPool"></div>
+
+      <div class="sorter-zone" id="sorterZone">
+        <div class="sort-bin bin-a">
+          <div class="bin-label">a ___</div>
+          <div class="bin-hint">consonant sound first</div>
+          <div class="bin-words" id="binA"></div>
+        </div>
+        <div class="sort-bin bin-an">
+          <div class="bin-label">an ___</div>
+          <div class="bin-hint">vowel sound first</div>
+          <div class="bin-words" id="binAN"></div>
+        </div>
+      </div>
+
+      <div class="sorter-score" id="sorterScore">Sort all the words to complete the challenge! ⭐</div>
+      <div id="sortFeedback" style="display:none;margin-top:12px;background:#d4fff0;border:3px solid var(--mint);border-radius:14px;padding:14px;font-weight:700;font-size:.92rem;color:#1b7a4a;text-align:center;"></div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PANEL 3 · GUIDED PRACTICE                 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="panel" id="p3">
+    <div class="ph c3">
+      <div class="ph-icon">✏️</div>
+      <div class="ph-title">
+        <h2>PRACTICE — Fill the Blank!</h2>
+        <p>Choose "a" or "an" to complete each sentence</p>
+      </div>
+      <span class="ph-time">⏱ 20–35 min</span>
+    </div>
+    <div class="pb">
+
+      <div class="star-row" id="starRow"></div>
+
+      <!-- sentence items built by JS -->
+      <div id="gpContainer"></div>
+
+      <div class="write-box" style="margin-top:4px;">
+        <label>📝 Write your favourite sentence from above — all by yourself!</label>
+        <textarea placeholder="She ate an apple for breakfast."></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PANEL 4 · INDIVIDUAL TASK                 -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="panel" id="p4">
+    <div class="ph c4">
+      <div class="ph-icon">🏆</div>
+      <div class="ph-title">
+        <h2>MY TURN — Write Your Own!</h2>
+        <p>Two sentences — one "a" and one "an"</p>
+      </div>
+      <span class="ph-time">⏱ 35–45 min</span>
+    </div>
+    <div class="pb">
+
+      <div class="my-turn">
+        <h3>🔴 Sentence 1 — Use <span style="color:var(--coral)">"a"</span> (before a consonant sound)</h3>
+        <p style="font-size:.83rem;color:#556;margin-bottom:10px;">Need a word? Tap one below to copy it in!</p>
+        <div class="word-bank">
+          <div class="wb-chip chip-a" onclick="insertWord('wbA',this)">dog</div>
+          <div class="wb-chip chip-a" onclick="insertWord('wbA',this)">big bird</div>
+          <div class="wb-chip chip-a" onclick="insertWord('wbA',this)">kite</div>
+          <div class="wb-chip chip-a" onclick="insertWord('wbA',this)">cat</div>
+          <div class="wb-chip chip-a" onclick="insertWord('wbA',this)">pretty flower</div>
+          <div class="wb-chip chip-a" onclick="insertWord('wbA',this)">sandwich</div>
+        </div>
+        <div class="write-box" style="margin-top:0">
+          <label>✍️ Write a sentence using "a"</label>
+          <textarea id="wbA" placeholder="I saw a big dog at the park."></textarea>
+        </div>
+      </div>
+
+      <div class="my-turn" style="background:#f0fff8;border-color:var(--mint);">
+        <h3>🟢 Sentence 2 — Use <span style="color:var(--mint)">"an"</span> (before a vowel sound)</h3>
+        <p style="font-size:.83rem;color:#556;margin-bottom:10px;">Need a word? Tap one below!</p>
+        <div class="word-bank">
+          <div class="wb-chip chip-an" onclick="insertWord('wbAN',this)">ant</div>
+          <div class="wb-chip chip-an" onclick="insertWord('wbAN',this)">orange</div>
+          <div class="wb-chip chip-an" onclick="insertWord('wbAN',this)">egg</div>
+          <div class="wb-chip chip-an" onclick="insertWord('wbAN',this)">igloo</div>
+          <div class="wb-chip chip-an" onclick="insertWord('wbAN',this)">umbrella</div>
+          <div class="wb-chip chip-an" onclick="insertWord('wbAN',this)">octopus</div>
+        </div>
+        <div class="write-box" style="margin-top:0">
+          <label>✍️ Write a sentence using "an"</label>
+          <textarea id="wbAN" placeholder="She found an orange under the tree."></textarea>
+        </div>
+      </div>
+
+      <div class="self-check-box">
+        <p>✅ <strong>Self-check:</strong> Read each sentence out loud. Does the word after "a" or "an" start with the right kind of sound? 🎧</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- PANEL 5 · WRAP-UP                         -->
+  <!-- ══════════════════════════════════════════ -->
+  <div class="panel" id="p5">
+    <div class="ph c0" style="background:linear-gradient(120deg,var(--navy),#3a4fa0);">
+      <div class="ph-icon">🌙</div>
+      <div class="ph-title">
+        <h2>FINISH — Wrap-Up &amp; Homework</h2>
+        <p>You're a Tiny Word Detective now!</p>
+      </div>
+      <span class="ph-time">⏱ 45–50 min</span>
+    </div>
+    <div class="pb">
+
+      <div class="recap-banner">
+        <div class="rb-icon">🔍🅰️🔍</div>
+        <h3>You unlocked the "A" and "AN" secret!</h3>
+        <p>It's all about the SOUND at the start of the next word — vowel or consonant? Your sentences will always sound right from now on!</p>
+      </div>
+
+      <div class="hw-card">
+        <h3>📚 HOMEWORK — Article Hunt!</h3>
+        <div class="hw-step"><div class="hs-num">1</div><span>Find any piece of your writing (a story, a recount, a diary).</span></div>
+        <div class="hw-step"><div class="hs-num">2</div><span>Circle every time you used <strong>"a"</strong> or <strong>"an"</strong>.</span></div>
+        <div class="hw-step"><div class="hs-num">3</div><span>Check each one: does the next word start with a vowel sound (→ an) or consonant sound (→ a)?</span></div>
+        <div class="hw-step"><div class="hs-num">4</div><span>Fix any mistakes and bring your writing to the next session!</span></div>
+      </div>
+
+      <div class="final-check">
+        <h3>✅ MY CHECKLIST — Tick what you can do!</h3>
+        <div class="fc-row" onclick="tickFC(this)"><div class="fc-box">✓</div><span>I know "a" goes before words starting with a consonant sound.</span></div>
+        <div class="fc-row" onclick="tickFC(this)"><div class="fc-box">✓</div><span>I know "an" goes before words starting with a vowel sound.</span></div>
+        <div class="fc-row" onclick="tickFC(this)"><div class="fc-box">✓</div><span>I know it's about the SOUND, not just the letter (like "an hour").</span></div>
+        <div class="fc-row" onclick="tickFC(this)"><div class="fc-box">✓</div><span>I wrote my own sentences using "a" and "an" correctly.</span></div>
+      </div>
+
+      <div class="badge-box" id="badgeBox">
+        <div class="bb-icon">🕵️🏅🔍</div>
+        <h3>TINY WORD DETECTIVE BADGE EARNED!</h3>
+        <p>Session 1 of 8 complete! You cracked the "a" and "an" code. Keep your detective skills sharp — see you next session!</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NAV FOOTER -->
+  <div class="nav-foot">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← BACK</button>
+    <span class="step-ctr" id="stepCtr">PART 1 OF 6</span>
+    <button class="nav-btn next" id="nextBtn" onclick="navigate(1)">NEXT →</button>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════ */
+let cur = 0;
+const N = 6;
+
+function goTo(n) {
+  document.querySelectorAll('.panel').forEach((p,i) => {
+    p.classList.toggle('active', i===n);
+    if(i===n){ p.style.animation='none'; void p.offsetWidth; p.style.animation=''; }
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===n));
+  cur = n;
+  document.getElementById('prevBtn').disabled = n===0;
+  document.getElementById('nextBtn').disabled = n===N-1;
+  document.getElementById('stepCtr').textContent = `PART ${n+1} OF ${N}`;
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(n===2) initSorter();
+  if(n===3) initGP();
+}
+function navigate(d){ goTo(Math.max(0,Math.min(N-1,cur+d))); }
+
+/* ═══════════════════════════════════════════
+   HOOK
+═══════════════════════════════════════════ */
+function pickHook(choice){
+  const optA  = document.getElementById('optA');
+  const optAN = document.getElementById('optAN');
+  const res   = document.getElementById('hookResult');
+  if(choice==='an'){
+    optA.classList.add('wrong');
+    optAN.classList.add('right');
+    res.innerHTML = '🎉 <strong>"an apple"</strong> is correct! "Apple" starts with the vowel sound /a/ — so we always use <strong>"an"</strong> before it. You cracked it!';
+    res.classList.add('show');
+    launchConfetti();
+  } else {
+    optA.classList.add('wrong');
+    res.innerHTML = '🤔 Hmm, try the other one — say them both out loud: <em>"a apple"</em> sounds a bit bumpy, right? Try <em>"an apple"</em>!';
+    res.classList.add('show');
+    setTimeout(()=>{ optA.classList.remove('wrong'); }, 1000);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   SUCCESS CRITERIA TICKS
+═══════════════════════════════════════════ */
+function toggleSC(el){
+  el.classList.toggle('done');
+  el.textContent = el.classList.contains('done') ? '✓' : ' ';
+}
+
+/* ═══════════════════════════════════════════
+   RULE CARD FLIP EFFECT
+═══════════════════════════════════════════ */
+function flipCard(card, type){
+  card.style.transform = 'scale(1.04) rotate(-2deg)';
+  setTimeout(()=> card.style.transform='', 250);
+}
+
+/* ═══════════════════════════════════════════
+   SORTER
+═══════════════════════════════════════════ */
+const sortWords = [
+  {w:'umbrella',  a:'an', emoji:'☂️'},
+  {w:'kite',      a:'a',  emoji:'🪁'},
+  {w:'elephant',  a:'an', emoji:'🐘'},
+  {w:'door',      a:'a',  emoji:'🚪'},
+  {w:'ice cream', a:'an', emoji:'🍦'},
+  {w:'rainbow',   a:'a',  emoji:'🌈'},
+  {w:'orange',    a:'an', emoji:'🍊'},
+  {w:'boat',      a:'a',  emoji:'⛵'},
+  {w:'owl',       a:'an', emoji:'🦉'},
+  {w:'mango',     a:'a',  emoji:'🥭'},
+];
+let selectedWord = null;
+let sortDone = 0;
+
+function initSorter(){
+  const pool = document.getElementById('wordPool');
+  if(pool.children.length) return;
+  sortWords.forEach((item,i)=>{
+    const pill = document.createElement('div');
+    pill.className = 'word-pill';
+    pill.id = 'pill'+i;
+    pill.dataset.idx = i;
+    pill.innerHTML = item.emoji+' '+item.w;
+    pill.onclick = ()=> selectPill(i, pill);
+    pool.appendChild(pill);
+  });
+  document.getElementById('binA').addEventListener('click',()=>dropInBin('a'));
+  document.getElementById('binAN').addEventListener('click',()=>dropInBin('an'));
+  document.querySelectorAll('.sort-bin').forEach(b=>{
+    b.style.cursor='pointer';
+  });
+}
+
+function selectPill(idx, pill){
+  if(pill.classList.contains('used-a')||pill.classList.contains('used-an')) return;
+  document.querySelectorAll('.word-pill').forEach(p=>p.style.outline='');
+  selectedWord = idx;
+  pill.style.outline = '3px solid var(--grape)';
+  pill.style.transform = 'scale(1.1) rotate(-2deg)';
+  document.getElementById('sorterScore').textContent = `"${sortWords[idx].emoji} ${sortWords[idx].w}" selected — now tap a bucket! 👆`;
+}
+
+function dropInBin(bin){
+  if(selectedWord===null) { document.getElementById('sorterScore').textContent = 'Tap a word first, then tap a bucket! 👆'; return; }
+  const item = sortWords[selectedWord];
+  const pill = document.getElementById('pill'+selectedWord);
+  const correct = item.a === bin;
+  if(correct){
+    const targetBin = document.getElementById(bin==='a'?'binA':'binAN');
+    const placed = document.createElement('div');
+    placed.className = 'placed-word';
+    placed.textContent = item.emoji+' '+item.w;
+    targetBin.appendChild(placed);
+    pill.classList.add(bin==='a'?'used-a':'used-an');
+    pill.style.outline=''; pill.style.transform='';
+    selectedWord = null;
+    sortDone++;
+    launchConfetti();
+    document.getElementById('sorterScore').textContent = `✅ Correct! "${item.emoji} ${item.w}" uses "${bin}". ${10-sortDone} words left!`;
+    if(sortDone===sortWords.length){
+      const fb = document.getElementById('sortFeedback');
+      fb.innerHTML = '🎉 AMAZING! You sorted every word perfectly! You are a true "A" and "AN" detective! 🕵️⭐';
+      fb.style.display='block';
+      launchConfetti(); launchConfetti();
+    }
+  } else {
+    pill.style.outline='3px solid var(--coral)';
+    pill.style.animation='shake .4s ease';
+    setTimeout(()=>{ pill.style.animation=''; }, 500);
+    document.getElementById('sorterScore').textContent = `❌ Hmm — what sound does "${item.w}" start with? Try the other bucket!`;
+  }
+}
+
+/* ═══════════════════════════════════════════
+   GUIDED PRACTICE
+═══════════════════════════════════════════ */
+const gpData = [
+  { id:1, pre:'I have', blank:'_', word:'cat', post:'at home.', answer:'a', emoji:'🐱', hint:'Cat starts with /k/ — a consonant!' },
+  { id:2, pre:'She ate', blank:'_', word:'apple', post:'for breakfast.', answer:'an', emoji:'🍎', hint:'Apple starts with /a/ — a vowel sound!' },
+  { id:3, pre:'He saw', blank:'_', word:'elephant', post:'at the zoo.', answer:'an', emoji:'🐘', hint:'Elephant starts with /e/ — a vowel sound!' },
+  { id:4, pre:'We found', blank:'_', word:'bird', post:'in the garden.', answer:'a', emoji:'🐦', hint:'Bird starts with /b/ — a consonant!' },
+  { id:5, pre:'Mia drew', blank:'_', word:'umbrella', post:'in her picture.', answer:'an', emoji:'☂️', hint:'Umbrella starts with /u/ — a vowel sound!' },
+  { id:6, pre:'Tom played with', blank:'_', word:'ball', post:'at the park.', answer:'a', emoji:'⚽', hint:'Ball starts with /b/ — a consonant!' },
+];
+let gpScore = 0;
+const gpAnswered = {};
+
+function initGP(){
+  const row = document.getElementById('starRow');
+  if(!row.children.length){
+    for(let i=0;i<gpData.length;i++){
+      const s=document.createElement('span');
+      s.className='star-slot'; s.id='gpstar'+i; s.textContent='⭐';
+      row.appendChild(s);
+    }
+  }
+  const con = document.getElementById('gpContainer');
+  if(con.children.length) return;
+  gpData.forEach((item,i)=>{
+    const div=document.createElement('div');
+    div.className='gp-item';
+    div.innerHTML=`
+      <div class="gp-tag">${item.emoji} Sentence ${item.id}</div>
+      <div class="gp-sentence">
+        ${item.pre} &nbsp;<span class="blank-slot" id="blank${item.id}">___</span>&nbsp; ${item.word} ${item.post}
+      </div>
+      <p style="font-size:.82rem;font-weight:700;color:var(--grape);text-align:center;margin-bottom:10px;">What sound does "<strong>${item.word}</strong>" start with? Choose "a" or "an"!</p>
+      <div class="gp-choices">
+        <button class="gp-btn btn-a" onclick="answerGP(${item.id},'a',this)">a</button>
+        <button class="gp-btn btn-an" onclick="answerGP(${item.id},'an',this)">an</button>
+      </div>
+      <div class="gp-result" id="gpres${item.id}"></div>
+    `;
+    con.appendChild(div);
+  });
+}
+
+function answerGP(id, choice, btn){
+  if(gpAnswered[id]) return;
+  const item = gpData.find(x=>x.id===id);
+  const blank = document.getElementById('blank'+id);
+  const res   = document.getElementById('gpres'+id);
+  const btns  = btn.parentElement.querySelectorAll('.gp-btn');
+  if(choice===item.answer){
+    gpAnswered[id]=true;
+    blank.textContent = choice;
+    blank.classList.add(choice==='a'?'filled-a':'filled-an');
+    btns.forEach(b=>b.disabled=true);
+    res.innerHTML = `✅ <strong>${choice} ${item.word}</strong> — ${item.hint} Great detective work! 🕵️`;
+    res.classList.add('show');
+    gpScore++;
+    document.getElementById('gpstar'+(gpScore-1)).classList.add('lit');
+    launchConfetti();
+  } else {
+    blank.classList.add('wrong');
+    setTimeout(()=>blank.classList.remove('wrong'),500);
+    res.classList.remove('show');
+    res.innerHTML = `🤔 Not quite! ${item.hint} Try again!`;
+    res.classList.add('show','wrong-fb');
+    setTimeout(()=>res.classList.remove('show','wrong-fb'),1800);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   INDIVIDUAL TASK CHIP INSERT
+═══════════════════════════════════════════ */
+function insertWord(wbId, chip){
+  const ta = document.getElementById(wbId);
+  const w  = chip.textContent.trim();
+  if(!ta.value) ta.value = `I saw a ${w}`;
+  if(wbId==='wbAN' && !ta.value.includes(w)) ta.value = `She found an ${w}`;
+  ta.focus();
+}
+
+/* ═══════════════════════════════════════════
+   FINAL CHECKLIST
+═══════════════════════════════════════════ */
+function tickFC(row){
+  const box = row.querySelector('.fc-box');
+  box.classList.toggle('ticked');
+  const ticked = document.querySelectorAll('.fc-box.ticked').length;
+  if(ticked>=3) document.getElementById('badgeBox').classList.add('show');
+}
+
+/* ═══════════════════════════════════════════
+   CONFETTI BURST
+═══════════════════════════════════════════ */
+function launchConfetti(){
+  const emojis = ['⭐','🎉','✨','🌟','🎊','💛','🎈'];
+  const wrap = document.createElement('div');
+  wrap.className='confetti-burst';
+  document.body.appendChild(wrap);
+  for(let i=0;i<8;i++){
+    const b=document.createElement('div');
+    b.className='c-blob';
+    b.textContent=emojis[i%emojis.length];
+    const angle=Math.random()*360;
+    const dist=60+Math.random()*80;
+    const dx=Math.cos(angle*Math.PI/180)*dist;
+    const dy=Math.sin(angle*Math.PI/180)*dist-60;
+    b.style.setProperty('--dx',dx+'px');
+    b.style.setProperty('--dy',dy+'px');
+    b.style.animationDelay=(i*0.06)+'s';
+    b.style.left=(Math.random()*60-30)+'px';
+    b.style.top=(Math.random()*40-20)+'px';
+    wrap.appendChild(b);
+  }
+  setTimeout(()=>wrap.remove(),1200);
+}
+</script>
+</body>
+</html>
